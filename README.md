@@ -7,6 +7,10 @@ download; macOS builds are available separately for experimental testing.
 
 ## Download
 
+An unpublished LAN test update is being prepared for the public forks. Its
+version scope and setup are in [LAN-TESTING.md](LAN-TESTING.md). The existing
+recommended release below remains unchanged until testing is confirmed.
+
 **[Download the combined Windows x64 package](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/download/v0.2.0-beta.4/Wii-DS-Link-Windows-x64-v0.2.0-beta.4.zip)**
 
 This single ZIP contains the matching melonDS and Dolphin builds. Individual
