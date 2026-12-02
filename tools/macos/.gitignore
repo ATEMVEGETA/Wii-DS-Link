@@ -5,3 +5,5 @@
 /qt-sdk/
 __pycache__/
 *.pyc
+!keys/
+!keys/build-public.pem
