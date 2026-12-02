@@ -1,9 +1,10 @@
-# Experimental macOS testing
+# macOS Installation and Test Status
 
-The **v0.2.0-beta.4-macos.1** prerelease provides a matching melonDS/Dolphin
-pair for testing Wii–DS Link on one Mac. It is experimental, not a stable or
-gameplay-verified macOS release. Windows remains the recommended,
-gameplay-tested download.
+The [beta.5 release](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/tag/v0.2.0-beta.5)
+provides native Mac pairs with menu-configured LAN. The separate
+[Connectivity r3](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r3)
+also includes IR/PocketWalker and the pinned nightly core. Do not mix their
+source/version descriptions: the Wii-only melonDS remains based on 1.1.
 
 These Mac packages contain the beta.4 Driver Download Play fix. Its Windows
 retail result is not a Mac gameplay confirmation.
@@ -12,12 +13,12 @@ retail result is not a Mac gameplay confirmation.
 
 Both current architectures require macOS 15 or newer:
 
-- Apple Silicon: [Wii-DS-Link-macOS-arm64-experimental.zip](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/download/v0.2.0-beta.4-macos.1/Wii-DS-Link-macOS-arm64-experimental.zip)
-- Intel: [Wii-DS-Link-macOS-x86_64-experimental.zip](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/download/v0.2.0-beta.4-macos.1/Wii-DS-Link-macOS-x86_64-experimental.zip)
+- Apple Silicon: [Wii-DS-Link-macOS-arm64-lan-beta.5.zip](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/download/v0.2.0-beta.5/Wii-DS-Link-macOS-arm64-lan-beta.5.zip)
+- Intel: [Wii-DS-Link-macOS-x86_64-lan-beta.5.zip](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/download/v0.2.0-beta.5/Wii-DS-Link-macOS-x86_64-lan-beta.5.zip)
 
 Use the architecture matching your Mac's chip and update both emulators
 together. Download checksums and package records from the
-[prerelease page](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/tag/v0.2.0-beta.4-macos.1).
+[beta release page](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/tag/v0.2.0-beta.5).
 Do not mix an older melonDS with this Dolphin for the parent-identity fix.
 
 ## What has and has not been tested
@@ -26,10 +27,11 @@ Evidence is limited to native builds, package audits, no-ROM startup and
 loopback checks, plus automated suites of 13 transport, 6 multiclient,
 8 identity and 8 native-beacon test groups on both architectures. Those checks
 do not prove a complete retail-game connection.
-No native Mac retail gameplay, save transfer, or full-speed gameplay has been
-verified for these packages. The compatibility results in
+The maintainer reported local connections working on an M1 Mac with the earlier
+LAN RC1 after extracting the archive on the Mac. That does not certify every
+updated Mac asset, Intel host, region, performance or multi-PC layout. The results in
 [COMPATIBILITY.md](https://github.com/ATEMVEGETA/Wii-DS-Link/blob/main/COMPATIBILITY.md)
-are not Mac gameplay confirmations.
+remain scoped to the platforms/builds on which they were reported.
 
 Known build limitations:
 
@@ -39,8 +41,9 @@ Known build limitations:
   auto-update are disabled. External screen recording is separate and has
   not been verified here.
 - No full-speed gameplay or 1080p/60fps recording guarantee is made.
-- The bridge is local IPv4 loopback on one Mac, not LAN/internet play,
-  physical Wi-Fi, or a connection to real consoles.
+- The bridge supports same-Mac loopback and configured trusted IPv4 LAN, not
+  internet play, physical Wi-Fi, or a connection to real consoles. Two-PC LAN
+  was reported working; several DS PCs at once is still unverified in games.
 
 These packages retain the source defaults for performance and CPU settings;
 this guide does not require changing them.
@@ -48,7 +51,9 @@ this guide does not require changing them.
 ## Install and open safely
 
 1. Verify the downloaded ZIP against its published SHA-256 checksum.
-2. Extract the entire ZIP to a new, normal writable folder. Do not run the
+2. Transfer the original ZIP unopened and extract it ON THE MAC, including any
+   inner ZIP. Do not unpack `.app` bundles on Windows: Unix executable permissions
+   and framework links may be lost. Extract to a new, normal writable folder. Do not run the
    apps inside the ZIP, from a read-only disk image, or in a protected system
    directory. Keep your existing emulator installation and backups intact.
    Do not merge an older Dolphin `Sys` directory into this package; its
@@ -76,7 +81,10 @@ instances write to the same save path, and never interrupt an active save.
    edit the configuration to enable it.
 2. In Dolphin, while no game is running, open
    **Configuration → Wii → Misc Settings** and enable **Connect to melonDS**.
-3. Launch the games in either order. Overlap their in-game connection screens
+3. Leave both peer-address fields empty for the same Mac. For LAN, enter the
+   Dolphin PC's IPv4 in each melonDS instance, and the DS PCs' IPv4 addresses,
+   separated by commas, in Dolphin. See [LAN-TESTING.md](LAN-TESTING.md).
+4. Launch the games in either order. Overlap their in-game connection screens
    until discovery, Download Play and the application connection complete.
    Opening order does not determine whether the link works.
 

@@ -2,14 +2,30 @@
 
 Unofficial paired builds of [melonDS](https://github.com/ATEMVEGETA/melonDS)
 and [Dolphin](https://github.com/ATEMVEGETA/dolphin) for local Wii–Nintendo DS
-communication on one computer. Windows is the recommended, gameplay-tested
-download; macOS builds are available separately for experimental testing.
+communication on one computer or a trusted IPv4 LAN. Windows and native macOS
+downloads are separate; see the per-platform and connection test status below.
 
-## Download
+## Current LAN Beta: beta.5
 
-An unpublished LAN test update is being prepared for the public forks. Its
-version scope and setup are in [LAN-TESTING.md](LAN-TESTING.md). The existing
-recommended release below remains unchanged until testing is confirmed.
+**[Download the matching Windows/macOS pair](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/tag/v0.2.0-beta.5)**
+
+This beta adds saved LAN settings to both emulator menus and IP-plus-port peer
+routing, without an external launcher. See [LAN setup](LAN-TESTING.md) and
+[Mac installation](MACOS-TESTING.md). The Wii-only melonDS stays on its 1.1 core;
+the separate [Connectivity r3](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r3)
+adds the nightly core, IR/PocketWalker and automatic Ranger/Event compatibility.
+
+An external tester confirmed one Dolphin PC linked with one melonDS PC.
+Several DS PCs simultaneously remains unverified beyond native transport tests.
+The maintainer reported the prior arm64 Mac RC1 local connections working;
+updated packages have separate build/startup/archive checks, not a fresh claim
+that every game, Intel Mac or cross-platform LAN combination has been tested.
+No private VEGETA/Playnite files are part of this release.
+
+## Previous beta.4 Download
+
+The earlier downloads remain available below for comparison and rollback.
+For menu-configured LAN, use the beta.5 packages above, not these older assets.
 
 **[Download the combined Windows x64 package](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/download/v0.2.0-beta.4/Wii-DS-Link-Windows-x64-v0.2.0-beta.4.zip)**
 
@@ -24,7 +40,7 @@ emulator ZIPs and SHA-256 checksums are available on the
 > Play connectivity. Other Wii–DS titles and every game/save combination
 > are not yet verified.
 
-The current recommended Windows release is **v0.2.0-beta.4**. It fixes a generic
+The previous Windows release, **v0.2.0-beta.4**, fixed a generic
 Nintendo beacon-length mismatch that prevented a downloaded DS application
 from reconnecting, confirmed with Driver: San Francisco (PAL). Dolphin also
 includes the upstream removal of that game's problematic frame-rate speed
@@ -76,8 +92,9 @@ packages do not replace the recommended Windows release.
   The DS cartridge/save remains attached for game data and save updates.
 - No external relay program or console window is needed.
 
-This is a local, single-PC link for one Dolphin and one or more melonDS
-instances. It is not internet play, physical Wi-Fi, or a bridge to real consoles.
+The beta.5 link supports one Dolphin and one or more melonDS instances on the
+same computer or an explicitly configured private LAN. It is not internet play,
+physical Wi-Fi, or a bridge to real consoles.
 Use both paired builds from this release when upgrading. An older melonDS
 cannot represent arbitrary parent identities, so do not mix versions for this
 fix. Do not edit or delete your existing configuration or saves as a workaround.

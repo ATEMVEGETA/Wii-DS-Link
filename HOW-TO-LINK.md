@@ -1,6 +1,6 @@
 # How to link melonDS and Dolphin
 
-These steps apply to Wii–DS Link v0.2.0-beta.4. Update BOTH emulators and
+These steps apply to Wii-DS Link v0.2.0-beta.5. Update BOTH emulators and
 Dolphin's supplied runtime files for the Driver Download Play fix. The earlier
 Mystery Gift/parent-identity fix remains; no manual MAC-address change is needed.
 
@@ -13,8 +13,8 @@ emulator from inside the ZIP.
 
 The package contains:
 
-- `melonDS-1.1-WiiDS-Link/melonDS.exe`
-- `Dolphin-2609a-WiiDS-Link/Dolphin.exe`
+- `melonDS/melonDS.exe`
+- `Dolphin/Dolphin.exe`
 
 Games, DS BIOS/firmware, Wii NAND data, and saves are not supplied. Configure
 each emulator normally with your own legally obtained material.
@@ -43,6 +43,22 @@ whose saved setting is disabled. You do not need to delete or edit the TOML.
 Shared LAN settings remain read-only in additional instances; they are
 separate from the editable **Connect to Dolphin** option. A command-line
 override, if used, still takes precedence over the saved link setting.
+
+## LAN Addresses
+
+For same-PC connections, leave both IPv4 fields empty. For a trusted LAN:
+
+1. In each melonDS instance's Wi-Fi settings, enter the Dolphin PC's address in
+   **Dolphin IPv4 address**, then OK.
+2. In Dolphin's Wii settings, enter the DS PCs' addresses in **melonDS PCs (IPv4)**,
+   separated by commas. Leave the field to save, then launch the Wii game.
+3. Allow the apps through the private-network firewall. DS listeners use UDP
+   7065-7080; Dolphin uses an OS-assigned UDP port. Do not forward router ports.
+
+One Dolphin PC plus one DS PC has been tested. Multi-DS-PC gameplay at once is
+not yet confirmed. See [LAN-TESTING.md](LAN-TESTING.md) for limits and examples.
+These Wii settings do not configure IR or PocketWalker; those require the
+separate [Connectivity build and IR guide](https://github.com/ATEMVEGETA/melonDS-Connectivity/blob/connectivity/IR-SETUP.md).
 
 ## 3. Start the games
 
@@ -100,7 +116,7 @@ do not establish eight-player retail compatibility.
 ## Upgrading from an earlier release
 
 Close all emulators and back up your saves/settings. Update both melonDS and
-Dolphin to v0.2.0-beta.4, including Dolphin's supplied runtime files. Do not
+Dolphin to v0.2.0-beta.5, including Dolphin's supplied runtime files. Do not
 delete the TOML or rewrite WirelessMac as a workaround. Re-enable the link
 options if using a fresh profile. Previously disabled extra instances can
 still open Wi-Fi settings and enable their own link preference.
