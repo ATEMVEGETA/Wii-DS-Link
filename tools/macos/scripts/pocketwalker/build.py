@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 import time
 
-PIN = "1ef949cbffad275638315a77d340b38bc1895404"
+PIN = "769db178637dc0cc052e3ec16c5c4d8173a6d47c"
 
 
 def run(*args):
