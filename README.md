@@ -20,7 +20,6 @@ Several DS PCs simultaneously remains unverified beyond native transport tests.
 The maintainer reported the prior arm64 Mac RC1 local connections working;
 updated packages have separate build/startup/archive checks, not a fresh claim
 that every game, Intel Mac or cross-platform LAN combination has been tested.
-No private VEGETA/Playnite files are part of this release.
 
 ## Previous beta.4 Download
 
@@ -144,6 +143,12 @@ data, and save files are not included. Use your own legally obtained material.
 
 The emulator forks retain their upstream licenses. Dependency notices are
 included in the release package. See [LICENSES.md](LICENSES.md).
+
+## Native macOS Builds
+
+The shared native build workflow and maintained scripts are included in this
+repository. See [the build guide](tools/macos/README.md). Application downloads
+remain in the corresponding project releases.
 
 ## Development Note
 This project was developed with the assistance of OpenAI Codex (AI), which helped with coding, debugging, and implementing new features. I provided the ideas, requirements, and direction for the project, along with testing and feedback throughout development.

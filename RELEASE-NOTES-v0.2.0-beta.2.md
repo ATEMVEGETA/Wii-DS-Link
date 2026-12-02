@@ -7,7 +7,7 @@ enable it normally, without deleting or manually editing the TOML file.
 
 Dolphin is unchanged from v0.2.0-beta.1. Existing users need only replace
 `melonDS.exe`, with all melonDS instances closed; keep existing settings and
-saves. No Playnite custom version was changed.
+saves.
 
 ## Download
 

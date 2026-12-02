@@ -1,0 +1,7 @@
+/sources/
+/build/
+/out/
+/sealed/
+/qt-sdk/
+__pycache__/
+*.pyc

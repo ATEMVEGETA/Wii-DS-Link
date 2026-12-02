@@ -1,0 +1,296 @@
+name: Native macOS builds
+on:
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Native Mac architecture
+        required: true
+        type: choice
+        options: [arm64, x86_64]
+        default: arm64
+      component:
+        description: Build both emulators, or retry one
+        required: true
+        type: choice
+        options: [checks, both, melonDS, Dolphin, PocketWalker]
+        default: checks
+      macos_image:
+        description: Free Apple Silicon runner pool (Intel always uses macos-15-intel)
+        required: true
+        type: choice
+        options: [macos-15]
+        default: macos-15
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: tools/macos
+concurrency:
+  group: experimental-macos-${{ inputs.architecture }}-${{ inputs.macos_image }}-${{ inputs.component == 'PocketWalker' && 'companion' || 'emulators' }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: ${{ github.event.repository.private == false && github.repository == 'ATEMVEGETA/Wii-DS-Link' && inputs.macos_image == 'macos-15' && inputs.component != 'PocketWalker' }}
+    runs-on: ${{ inputs.architecture == 'arm64' && inputs.macos_image || 'macos-15-intel' }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+      JOBS: ${{ inputs.architecture == 'x86_64' && '3' || '2' }}
+      QT_VERSION: "6.8.3"
+      EXPECTED_ARCH: ${{ inputs.architecture }}
+      COMPONENT: ${{ inputs.component }}
+      MELONDS_VARIANT: Connectivity
+    steps:
+      - name: Checkout build helpers
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Enforce free public standard-runner policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ATEMVEGETA/Wii-DS-Link
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Install free packaging tools
+        shell: bash
+        run: python3 -m pip install aqtinstall==3.3.0 cryptography==44.0.3
+      - name: Checkout the public Connectivity release source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ATEMVEGETA/melonDS-Connectivity
+          ref: 6883c87ac1b6db4d7d26641f7ea06fb6e27ef60d
+          path: tools/macos/sources/melonDS
+          submodules: recursive
+          persist-credentials: false
+      - name: Checkout the separate Wii-only melonDS release source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ATEMVEGETA/melonDS
+          ref: 238261392af980fe1490fe6933c0039b842eb597
+          path: tools/macos/sources/melonDS-wiionly
+          submodules: recursive
+          persist-credentials: false
+      - name: Checkout public Dolphin source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ATEMVEGETA/Dolphin
+          ref: 71029b92c500154d7978e3c45e771aad836960b8
+          path: tools/macos/sources/dolphin
+          submodules: false
+          persist-credentials: false
+      - name: Verify the exact coordinated public source commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C sources/melonDS rev-parse HEAD)" = 6883c87ac1b6db4d7d26641f7ea06fb6e27ef60d
+          test "$(git -C sources/melonDS-wiionly rev-parse HEAD)" = 238261392af980fe1490fe6933c0039b842eb597
+          test "$(git -C sources/dolphin rev-parse HEAD)" = 71029b92c500154d7978e3c45e771aad836960b8
+          test -z "$(git -C sources/melonDS status --porcelain)"
+          test -z "$(git -C sources/melonDS-wiionly status --porcelain)"
+          test -z "$(git -C sources/dolphin status --porcelain)"
+      - name: Initialize native Dolphin dependencies only
+        if: ${{ inputs.component != 'checks' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd sources/dolphin
+          paths=()
+          while IFS= read -r path; do
+            case "$path" in
+              Externals/Qt|Externals/FFmpeg-bin) ;;
+              *) paths+=("$path") ;;
+            esac
+          done < <(git config -f .gitmodules --get-regexp '^submodule\..*\.path$' | awk '{print $2}')
+          git submodule update --init --recursive --depth 1 --jobs 2 -- "${paths[@]}"
+      - name: Verify architecture and run ROM-free transport checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          mkdir -p out/logs
+          bash scripts/tests/run-tests.sh sources/melonDS sources/dolphin out/tests
+          bash scripts/tests/run-tests.sh sources/melonDS-wiionly sources/dolphin out/tests-wiionly
+      - name: Install dependencies and pinned Qt SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          brew install cmake ninja pkgconf sdl2 libarchive zstd faad2 enet
+          python3 -m aqt install-qt mac desktop "$QT_VERSION" clang_64 \
+            --outputdir "$PWD/qt-sdk" \
+            --modules qtmultimedia qtshadertools
+          qt_tool="$(find "$PWD/qt-sdk/$QT_VERSION" -type f -name macdeployqt -print -quit)"
+          test -n "$qt_tool"
+          qt_root="$(dirname "$(dirname "$qt_tool")")"
+          printf '%s\n' "QT_ROOT=$qt_root" >> "$GITHUB_ENV"
+          brew list --versions > out/logs/homebrew-versions.txt
+          sw_vers > out/logs/host-macos.txt
+          xcodebuild -version > out/logs/xcode.txt
+          python3 -m pip freeze > out/logs/python-packages.txt
+          # Catch packaging-tool CLI changes before spending time compiling.
+          brew deps --installed sdl2 libarchive zstd faad2 enet > out/logs/homebrew-runtime-dependencies.txt
+      - name: Native Connectivity IR, routing, radio and LAN checks
+        id: connectivity_checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/tests/run-connectivity-checks.sh \
+            sources/melonDS build/connectivity-tests out/tests "$QT_ROOT" \
+            2>&1 | tee out/logs/connectivity-tests.txt
+      - name: Build and deploy melonDS
+        id: melon
+        if: ${{ inputs.component == 'both' || inputs.component == 'melonDS' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MACOS_AUDITOR="$PWD/scripts/dolphin/audit_bundle.py"
+          bash scripts/melonDS/build-melonds.sh \
+            sources/melonDS build/melonDS out/melonDS "$EXPECTED_ARCH" "$QT_ROOT" \
+            2>&1 | tee out/logs/melonds-build.txt
+      - name: Build and deploy Dolphin
+        id: dolphin
+        if: ${{ !cancelled() && steps.connectivity_checks.outcome == 'success' && (inputs.component == 'both' || inputs.component == 'Dolphin') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/dolphin/build-dolphin.sh \
+            sources/dolphin build/dolphin out/dolphin "$EXPECTED_ARCH" "$QT_ROOT" \
+            2>&1 | tee out/logs/dolphin-build.txt
+      - name: Build and deploy the separate Wii-only melonDS
+        id: melon_wii
+        if: ${{ !cancelled() && steps.connectivity_checks.outcome == 'success' && (inputs.component == 'both' || inputs.component == 'melonDS') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          export MACOS_AUDITOR="$PWD/scripts/dolphin/audit_bundle.py"
+          MELONDS_VARIANT=WiiOnly bash scripts/melonDS/build-melonds.sh \
+            sources/melonDS-wiionly build/melonDS-wiionly out/melonDS-wiionly "$EXPECTED_ARCH" "$QT_ROOT" \
+            2>&1 | tee out/logs/melonds-wiionly-build.txt
+      - name: Create experimental archives
+        if: ${{ !cancelled() && (steps.melon.outcome == 'success' || steps.dolphin.outcome == 'success') }}
+        env:
+          MELON_BUILD_RESULT: ${{ steps.melon.outcome }}
+          DOLPHIN_BUILD_RESULT: ${{ steps.dolphin.outcome }}
+          WIIONLY_BUILD_RESULT: ${{ steps.melon_wii.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_component="$COMPONENT"
+          if [[ "$COMPONENT" == both ]]; then
+            if [[ "$MELON_BUILD_RESULT" != success ]]; then
+              package_component=Dolphin
+            elif [[ "$DOLPHIN_BUILD_RESULT" != success ]]; then
+              package_component=melonDS
+            fi
+          fi
+          python3 scripts/package.py --workspace "$PWD" \
+            --architecture "$EXPECTED_ARCH" --component "$package_component" \
+            --minimum-os "$MACOSX_DEPLOYMENT_TARGET" --qt-root "$QT_ROOT"
+          if [[ "$WIIONLY_BUILD_RESULT" == success ]]; then
+            wii_component=melonDS
+            if [[ "$DOLPHIN_BUILD_RESULT" == success ]]; then wii_component=both; fi
+            MELONDS_VARIANT=WiiOnly python3 scripts/package.py --workspace "$PWD" \
+              --architecture "$EXPECTED_ARCH" --component "$wii_component" \
+              --minimum-os "$MACOSX_DEPLOYMENT_TARGET" --qt-root "$QT_ROOT"
+          fi
+      - name: Encrypt results and diagnostics
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          component="$COMPONENT"
+          if [[ "$component" == checks ]]; then component=both; fi
+          python3 scripts/archive_and_seal.py --workspace "$PWD" --architecture "$EXPECTED_ARCH" --component "$component"
+      - name: Store only encrypted results in a draft release
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
+          tag="encrypted-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" sealed/*.wdsenc --repo "$GITHUB_REPOSITORY"
+  pocketwalker:
+    if: ${{ github.event.repository.private == false && github.repository == 'ATEMVEGETA/Wii-DS-Link' && inputs.macos_image == 'macos-15' && inputs.component == 'PocketWalker' }}
+    runs-on: ${{ inputs.architecture == 'arm64' && inputs.macos_image || 'macos-15-intel' }}
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+      EXPECTED_ARCH: ${{ inputs.architecture }}
+    steps:
+      - name: Checkout build helpers
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Enforce free public standard-runner policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ATEMVEGETA/Wii-DS-Link
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+      - name: Checkout the public custom PocketWalker fork
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: ATEMVEGETA/PocketWalker
+          ref: 1ef949cbffad275638315a77d340b38bc1895404
+          path: tools/macos/sources/pocketwalker
+          submodules: recursive
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Install pinned Qt SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/logs
+          python3 -m pip install aqtinstall==3.3.0 cryptography==44.0.3
+          python3 -m aqt install-qt mac desktop 6.8.3 clang_64 --outputdir "$PWD/qt-sdk" --modules qtmultimedia qtshadertools
+          tool="$(find "$PWD/qt-sdk/6.8.3" -type f -name macdeployqt -print -quit)"
+          test -n "$tool"
+          printf 'QT_ROOT=%s\n' "$(dirname "$(dirname "$tool")")" >> "$GITHUB_ENV"
+      - name: Check the custom PWSAV format without a ROM
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S sources/pocketwalker/tests/pwsav -B build/pwsav -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/pwsav --parallel 2
+          ctest --test-dir build/pwsav --output-on-failure | tee out/logs/pwsav-tests.txt
+      - name: Build, deploy and audit custom PocketWalker
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/pocketwalker/build.py --workspace "$PWD" --qt-root "$QT_ROOT" --arch "$EXPECTED_ARCH" 2>&1 | tee out/logs/pocketwalker-build.txt
+      - name: Encrypt results and diagnostics
+        if: ${{ always() }}
+        shell: bash
+        run: python3 scripts/archive_and_seal.py --workspace "$PWD" --architecture "$EXPECTED_ARCH" --component PocketWalker
+      - name: Store only encrypted results in a draft release
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = false
+          tag="encrypted-build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release upload "$tag" sealed/*.wdsenc --repo "$GITHUB_REPOSITORY"

@@ -2,7 +2,6 @@
 
 This Windows x64 pair adds the Driver: San Francisco Download Play fix while
 retaining the parent-identity, per-instance settings and multi-DS features.
-No Playnite build is included.
 
 The public executables are rebuilt with release branding from the same
 functional code as the candidate on which the tester confirmed Driver PAL

@@ -5,8 +5,7 @@ beta.4 assets remain available for rollback. The maintainer approved publication
 after local tests and an external tester's successful two-PC Wii-DS link.
 
 LAN transport by [jetzeto](https://github.com/jetzeto), incorporated in the
-public-source Dolphin and both public melonDS variants. It is not applied to
-the private VEGETA/Playnite builds.
+public-source Dolphin and both public melonDS variants.
 
 ## Version Scope
 
