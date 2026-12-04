@@ -14,7 +14,7 @@ import subprocess
 from distribution import verify_zip
 
 PINS = {
-    "melonDS": "6883c87ac1b6db4d7d26641f7ea06fb6e27ef60d",
+    "melonDS": "d0e121ed2f82ccd23fcb36c797460cbb1d2fad02",
     "WiiOnly": "238261392af980fe1490fe6933c0039b842eb597",
     "Dolphin": "71029b92c500154d7978e3c45e771aad836960b8",
 }
