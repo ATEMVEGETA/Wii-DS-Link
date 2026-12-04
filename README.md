@@ -12,7 +12,7 @@ downloads are separate; see the per-platform and connection test status below.
 This beta adds saved LAN settings to both emulator menus and IP-plus-port peer
 routing, without an external launcher. See [LAN setup](LAN-TESTING.md) and
 [Mac installation](MACOS-TESTING.md). The Wii-only melonDS stays on its 1.1 core;
-the separate [Connectivity r3](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r3)
+the separate [Connectivity r4](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r4)
 adds the nightly core, IR/PocketWalker and automatic Ranger/Event compatibility.
 
 An external tester confirmed one Dolphin PC linked with one melonDS PC.

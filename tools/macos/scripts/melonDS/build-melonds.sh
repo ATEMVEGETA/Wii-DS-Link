@@ -34,10 +34,7 @@ brew_prefix="$(brew --prefix)"
 export PKG_CONFIG_PATH="$brew_prefix/opt/sdl2/lib/pkgconfig:$brew_prefix/opt/libarchive/lib/pkgconfig:$brew_prefix/opt/zstd/lib/pkgconfig:$brew_prefix/opt/faad2/lib/pkgconfig:$brew_prefix/opt/enet/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
 export MACOSX_DEPLOYMENT_TARGET="$minimum_os"
 revision="$(git -C "$source_dir" rev-parse HEAD)"
-suffix=' - Connectivity r3 LAN (unofficial beta)'
-if [[ ${COMPONENT:-} == Connectivity ]]; then
-  suffix=' - Connectivity Relocator test 2 (unofficial)'
-fi
+suffix=' - Connectivity r4 (unofficial)'
 if [[ ${MELONDS_VARIANT:-Connectivity} == WiiOnly ]]; then
   suffix=' - Wii-DS Link LAN beta.5 (unofficial)'
 fi

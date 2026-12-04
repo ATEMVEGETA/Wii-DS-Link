@@ -71,7 +71,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: ATEMVEGETA/melonDS-Connectivity
-          ref: d0e121ed2f82ccd23fcb36c797460cbb1d2fad02
+          ref: 6d350d0ccf38eb645d9be0622d74a02fe47b7f42
           path: tools/macos/sources/melonDS
           submodules: recursive
           persist-credentials: false
@@ -95,7 +95,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C sources/melonDS rev-parse HEAD)" = d0e121ed2f82ccd23fcb36c797460cbb1d2fad02
+          test "$(git -C sources/melonDS rev-parse HEAD)" = 6d350d0ccf38eb645d9be0622d74a02fe47b7f42
           test "$(git -C sources/melonDS-wiionly rev-parse HEAD)" = 238261392af980fe1490fe6933c0039b842eb597
           test "$(git -C sources/dolphin rev-parse HEAD)" = 71029b92c500154d7978e3c45e771aad836960b8
           test -z "$(git -C sources/melonDS status --porcelain)"

@@ -2,8 +2,9 @@
 
 Read `BUILD-INFO.json` for the exact component commits, variant and architecture.
 Use arm64 on Apple silicon and x86_64 on Intel. The minimum macOS is 15.0.
-The Connectivity r3 package includes the pinned nightly core and IR/Ranger/Event
-compatibility. The separate Wii-only melonDS beta.5 retains its 1.1 core and
+The Connectivity r4 package includes the pinned nightly core, automatic
+firmware/game radio selection and IR/Ranger/Event compatibility. The separate
+Wii-only melonDS beta.5 retains its 1.1 core and
 does not add the Connectivity IR menu.
 
 ## Install
@@ -54,6 +55,13 @@ Read [IR-SETUP.md](IR-SETUP.md) before choosing connection modes.
   do not change the Mac's system clock. Use normal saves, not old 1.1 savestates.
 
 ## Test Status and Limits
+
+The maintainer reports the Connectivity r4 connection regression tests passing
+on Windows x64 and an M1 Mac, including Ranger and Relocator. The distributed
+app contents are unchanged from those validated builds; the internal title
+still says Connectivity Relocator test 2. Intel retail gameplay is not confirmed.
+See [CONNECTIVITY.md](https://github.com/ATEMVEGETA/melonDS-Connectivity/blob/v1.1-connectivity-r4/CONNECTIVITY.md)
+for the firmware/Download Play radio selection rules.
 
 The maintainer reported the prior arm64 Mac RC1 local connections working after
 extracting the ZIP on the Mac. An external tester confirmed a two-PC Wii-DS LAN

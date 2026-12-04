@@ -14,7 +14,7 @@ import subprocess
 from distribution import verify_zip
 
 PINS = {
-    "melonDS": "d0e121ed2f82ccd23fcb36c797460cbb1d2fad02",
+    "melonDS": "6d350d0ccf38eb645d9be0622d74a02fe47b7f42",
     "WiiOnly": "238261392af980fe1490fe6933c0039b842eb597",
     "Dolphin": "71029b92c500154d7978e3c45e771aad836960b8",
 }
@@ -119,7 +119,7 @@ def package_name(components: list[str], architecture: str) -> str:
         label = "Wii-DS-Link" if len(components) == 2 else "melonDS-WiiDS-Link"
         return f"{label}-macOS-{architecture}-lan-beta.5"
     label = "Wii-DS-Connectivity" if len(components) == 2 else "melonDS-Connectivity"
-    return f"{label}-macOS-{architecture}-r3"
+    return f"{label}-macOS-{architecture}-r4"
 
 
 def collect_component_notices(workspace: Path, component: str, destination: Path) -> None:
@@ -205,6 +205,8 @@ def create_package(args: argparse.Namespace, components: list[str], notices: Pat
             (target / "portable.txt").touch()
     shutil.copy2(args.workspace / "TESTING.md", stage / "TESTING.md")
     shutil.copy2(args.workspace / "sources/melonDS/IR-SETUP.md", stage / "IR-SETUP.md")
+    if "melonDS" in components and variant() == "Connectivity":
+        shutil.copy2(args.workspace / "sources/melonDS/CONNECTIVITY.md", stage / "CONNECTIVITY.md")
     shutil.copy2(args.workspace / "LAN-TESTING.md", stage / "LAN-TESTING.md")
     copy_tree(notices, stage / "LICENSES")
     scripts = stage / "BUILD-SCRIPTS"
@@ -234,7 +236,7 @@ def create_package(args: argparse.Namespace, components: list[str], notices: Pat
             "Original upstream Intel macOS melonDS JIT is disabled.",
             "Dolphin uses Metal/OpenGL; Vulkan, built-in FFmpeg dumping and updater disabled.",
             "Two-PC LAN was reported working; several DS PCs at once is not retail-game certified.",
-            "Prior arm64 RC1 local testing was reported working; updated/Intel assets are not fresh retail-game certifications.",
+            "Connectivity r4 connections were reported working on Windows and Apple Silicon; fresh builds and Intel gameplay still need qualification.",
         ],
     }
     (stage / "BUILD-INFO.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")

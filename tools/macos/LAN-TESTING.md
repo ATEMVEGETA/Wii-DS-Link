@@ -1,6 +1,6 @@
 # Wii-DS LAN Test Pair
 
-This guide covers the public beta.5 LAN packages and Connectivity r3. Previous
+This guide covers the public beta.5 LAN packages and Connectivity r4. Previous
 beta.4 assets remain available for rollback. The maintainer approved publication
 after local tests and an external tester's successful two-PC Wii-DS link.
 

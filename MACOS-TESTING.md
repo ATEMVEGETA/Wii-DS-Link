@@ -2,7 +2,7 @@
 
 The [beta.5 release](https://github.com/ATEMVEGETA/Wii-DS-Link/releases/tag/v0.2.0-beta.5)
 provides native Mac pairs with menu-configured LAN. The separate
-[Connectivity r3](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r3)
+[Connectivity r4](https://github.com/ATEMVEGETA/melonDS-Connectivity/releases/tag/v1.1-connectivity-r4)
 also includes IR/PocketWalker and the pinned nightly core. Do not mix their
 source/version descriptions: the Wii-only melonDS remains based on 1.1.
 
@@ -32,6 +32,12 @@ LAN RC1 after extracting the archive on the Mac. That does not certify every
 updated Mac asset, Intel host, region, performance or multi-PC layout. The results in
 [COMPATIBILITY.md](https://github.com/ATEMVEGETA/Wii-DS-Link/blob/main/COMPATIBILITY.md)
 remain scoped to the platforms/builds on which they were reported.
+
+Separately, the maintainer reports the Connectivity r4 connection regression
+tests passing on Windows x64 and an M1 Mac, including Ranger and Relocator.
+That result does not certify the separate Wii-only paired package or Intel
+retail gameplay. The r4 application contents are retained from the validated
+builds, including their internal Relocator test 2 label.
 
 Known build limitations:
 
