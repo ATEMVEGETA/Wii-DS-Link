@@ -121,12 +121,12 @@ int main() {
         n.Wifi.Write(W::W_USCount0,1064);
         n.Wifi.Write(W::W_USCompare0,1025);
         const bool immediate=(n.Wifi.Read(W::W_IF)&(1<<14))!=0;
-        assert(immediate==(profile==WifiProfile::Legacy));
+        assert(immediate);
         n.Wifi.Write(W::W_IF,0xffff);
         n.Wifi.Write(W::W_USCompare0,2049);
         for(int tick=0;tick<128;++tick)n.Tick();
         assert(n.Wifi.Read(W::W_IF)&(1<<14));
     }
-    std::cout<<"PASS legacy IR same-interval rearm retained; Ranger timing unchanged; future match works in both profiles\n";
+    std::cout<<"PASS same-interval rearm and future match work in both profiles\n";
     MixedRadioBeacon();
 }

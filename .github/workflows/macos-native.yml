@@ -12,7 +12,7 @@ on:
         description: Build both emulators, or retry one
         required: true
         type: choice
-        options: [checks, both, melonDS, Dolphin, PocketWalker]
+        options: [checks, both, melonDS, Connectivity, Dolphin, PocketWalker]
         default: checks
       macos_image:
         description: Free Apple Silicon runner pool (Intel always uses macos-15-intel)
@@ -71,7 +71,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: ATEMVEGETA/melonDS-Connectivity
-          ref: 6883c87ac1b6db4d7d26641f7ea06fb6e27ef60d
+          ref: 60be1a3fa6d97b9e96651e13adbcd3d6506795af
           path: tools/macos/sources/melonDS
           submodules: recursive
           persist-credentials: false
@@ -95,14 +95,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C sources/melonDS rev-parse HEAD)" = 6883c87ac1b6db4d7d26641f7ea06fb6e27ef60d
+          test "$(git -C sources/melonDS rev-parse HEAD)" = 60be1a3fa6d97b9e96651e13adbcd3d6506795af
           test "$(git -C sources/melonDS-wiionly rev-parse HEAD)" = 238261392af980fe1490fe6933c0039b842eb597
           test "$(git -C sources/dolphin rev-parse HEAD)" = 71029b92c500154d7978e3c45e771aad836960b8
           test -z "$(git -C sources/melonDS status --porcelain)"
           test -z "$(git -C sources/melonDS-wiionly status --porcelain)"
           test -z "$(git -C sources/dolphin status --porcelain)"
       - name: Initialize native Dolphin dependencies only
-        if: ${{ inputs.component != 'checks' }}
+        if: ${{ inputs.component == 'both' || inputs.component == 'Dolphin' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -151,7 +151,7 @@ jobs:
             2>&1 | tee out/logs/connectivity-tests.txt
       - name: Build and deploy melonDS
         id: melon
-        if: ${{ inputs.component == 'both' || inputs.component == 'melonDS' }}
+        if: ${{ inputs.component == 'both' || inputs.component == 'melonDS' || inputs.component == 'Connectivity' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -188,6 +188,7 @@ jobs:
         run: |
           set -euo pipefail
           package_component="$COMPONENT"
+          if [[ "$COMPONENT" == Connectivity ]]; then package_component=melonDS; fi
           if [[ "$COMPONENT" == both ]]; then
             if [[ "$MELON_BUILD_RESULT" != success ]]; then
               package_component=Dolphin
@@ -210,6 +211,7 @@ jobs:
         shell: bash
         run: |
           component="$COMPONENT"
+          if [[ "$component" == Connectivity ]]; then component=melonDS; fi
           if [[ "$component" == checks ]]; then component=both; fi
           python3 scripts/archive_and_seal.py --workspace "$PWD" --architecture "$EXPECTED_ARCH" --component "$component"
       - name: Store only encrypted results in a draft release

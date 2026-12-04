@@ -28,5 +28,5 @@ if [[ -n "$local_ip" ]]; then
 else
   "$build/wiids-lan" | tee "$report/connectivity-lan.log"
 fi
-printf '{"passed":true,"nativeArchitecture":"%s","ctestGroups":12,"IRPairs":50,"localMPInstances":100,"radioTransitions":80,"physicalTwoPCLANVerified":false}\n' \
+printf '{"passed":true,"nativeArchitecture":"%s","ctestGroups":13,"IRPairs":50,"localMPInstances":100,"radioTransitions":80,"physicalTwoPCLANVerified":false}\n' \
   "$(uname -m)" > "$report/connectivity-result.json"
